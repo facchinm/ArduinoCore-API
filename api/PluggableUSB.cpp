@@ -87,7 +87,12 @@ bool PluggableUSB_::plug(PluggableUSBModule *node)
 	node->pluggedEndpoint = lastEp;
 	lastIf += node->numInterfaces;
 	for (uint8_t i = 0; i < node->numEndpoints; i++) {
-		*(unsigned int*)(epBuffer(lastEp)) = node->endpointType[i];
+		unsigned int type;
+		if (node->endpointTypeSize == sizeof(uint8_t))
+			type = reinterpret_cast<const uint8_t*>(node->endpointType)[i];
+		else
+			type = node->endpointType[i];
+		*(unsigned int*)(epBuffer(lastEp)) = type;
 		lastEp++;
 	}
 	return true;

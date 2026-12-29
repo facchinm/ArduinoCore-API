@@ -29,7 +29,15 @@ namespace arduino {
 class PluggableUSBModule {
 public:
   PluggableUSBModule(uint8_t numEps, uint8_t numIfs, unsigned int *epType) :
-    numEndpoints(numEps), numInterfaces(numIfs), endpointType(epType)
+    numEndpoints(numEps), numInterfaces(numIfs), endpointType(epType),
+    endpointTypeSize(sizeof(*epType))
+  { }
+  // AVR USB libraries (HID, MIDIUSB, ...) have always described their
+  // endpoints with one byte each; accept that too, on any architecture.
+  PluggableUSBModule(uint8_t numEps, uint8_t numIfs, uint8_t *epType) :
+    numEndpoints(numEps), numInterfaces(numIfs),
+    endpointType(reinterpret_cast<const unsigned int*>(epType)),
+    endpointTypeSize(sizeof(*epType))
   { }
 
 protected:
@@ -43,7 +51,9 @@ protected:
 
   const uint8_t numEndpoints;
   const uint8_t numInterfaces;
+  // points to an array of endpointTypeSize byte elements
   const unsigned int *endpointType;
+  const uint8_t endpointTypeSize;
 
   PluggableUSBModule *next = NULL;
 
