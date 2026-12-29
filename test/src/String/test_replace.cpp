@@ -89,3 +89,26 @@ TEST_CASE ("Testing String::replace(String, String) substr 'find' larger than 'r
   str.replace(arduino::String("lll"), arduino::String("ll"));
   REQUIRE(str == "Hello Arduino! Hello, Hello, Hello");
 }
+
+TEST_CASE ("Testing String::replace(String, String) substr 'find' larger than 'replace' at both ends", "[String-replace-11]")
+{
+  arduino::String str("abcXYZabcXYZabc");
+  str.replace(arduino::String("abc"), arduino::String("-"));
+  REQUIRE(str == "-XYZ-XYZ-");
+  REQUIRE(str.length() == 9);
+}
+
+TEST_CASE ("Testing String::replace(String, String) 'replace' empty", "[String-replace-12]")
+{
+  arduino::String str("a, b, c, ");
+  str.replace(arduino::String(", "), arduino::String(""));
+  REQUIRE(str == "abc");
+  REQUIRE(str.length() == 3);
+}
+
+TEST_CASE ("Testing String::replace(String, String) adjacent matches", "[String-replace-13]")
+{
+  arduino::String str("aaaaab");
+  str.replace(arduino::String("aa"), arduino::String("a"));
+  REQUIRE(str == "aaab");
+}
