@@ -154,6 +154,14 @@ TEST_CASE ("Print::print(double, int = 2)", "[Print-print-10]")
     WHEN("digits = -1") { mock.print(val, -1); REQUIRE(mock._str  == "3.15"); }
   }
 
+  WHEN ("digits exceed 255")
+  {
+    /* Used to loop forever: the rounding loop counter is 8 bit. */
+    mock.print(0.5, 300);
+    REQUIRE(mock._str.length() == 2 + 255);
+    REQUIRE(mock._str.rfind("0.5", 0) == 0);
+  }
+
   WHEN ("val is a negative floating point value")
   {
     double const val = -3.1459;

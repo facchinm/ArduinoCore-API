@@ -339,10 +339,11 @@ size_t Print::printULLNumber(unsigned long long n64, uint8_t base)
   return bytes;
 }
 
-size_t Print::printFloat(double number, int digits)
+size_t Print::printFloat(double number, int digits_)
 {
-  if (digits < 0)
-    digits = 2;
+  // Use an 8 bit counter: much cheaper on 8 bit targets, and no sensible
+  // precision exceeds 255 digits anyway.
+  uint8_t digits = digits_ < 0 ? 2 : (digits_ > 255 ? 255 : digits_);
 
   size_t n = 0;
 
@@ -372,7 +373,7 @@ size_t Print::printFloat(double number, int digits)
 
   // Print the decimal point, but only if there are digits beyond
   if (digits > 0) {
-    n += print(".");
+    n += print('.');
   }
 
   // Extract digits from the remainder one at a time
