@@ -10,6 +10,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <float.h>
+
 #include <api/String.h>
 
 #include "StringPrinter.h"
@@ -103,4 +105,34 @@ TEST_CASE ("Testing String::concat(const __FlashStringHelper *)", "[String-conca
   arduino::String str1("Hello");
   REQUIRE(str1.concat(F(" Arduino")) == 1);
   REQUIRE(str1 == "Hello Arduino");
+}
+
+TEST_CASE ("Testing String::concat(float) with a large value", "[String-concat-12]")
+{
+  WHEN ("the integer part is longer than 20 characters") {
+    /* 2^64 is exactly representable */
+    arduino::String str("x");
+    REQUIRE(str.concat(-18446744073709551616.0f) == 1);
+    REQUIRE(str == "x-18446744073709551616.00");
+  }
+  WHEN ("the value is -FLT_MAX, the longest possible output") {
+    arduino::String str;
+    REQUIRE(str.concat(-FLT_MAX) == 1);
+    REQUIRE(str.length() == 1 + (FLT_MAX_10_EXP + 1) + 3);
+  }
+}
+
+TEST_CASE ("Testing String::concat(double) with a large value", "[String-concat-13]")
+{
+  WHEN ("the integer part is longer than 20 characters") {
+    /* 10^22 is exactly representable */
+    arduino::String str("x");
+    REQUIRE(str.concat(1e22) == 1);
+    REQUIRE(str == "x10000000000000000000000.00");
+  }
+  WHEN ("the value is -DBL_MAX, the longest possible output") {
+    arduino::String str;
+    REQUIRE(str.concat(-DBL_MAX) == 1);
+    REQUIRE(str.length() == 1 + (DBL_MAX_10_EXP + 1) + 3);
+  }
 }
